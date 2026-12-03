@@ -22,6 +22,8 @@ impl inertia::Middleware for HandleInertiaRequests {
 fn web(route: &mut Router) {
     route.get("/", handlers::dashboard);
     route.post("/applications", handlers::store);
+    route.patch("/applications/{id}", handlers::update);
+    route.delete("/applications/{id}", handlers::destroy);
 }
 
 fn middleware(config: &mut MiddlewareConfig, _app_config: &Config) {

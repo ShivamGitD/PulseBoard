@@ -1,8 +1,10 @@
 use crate::models::JobApplication;
 use laravel::{
+    db,
     http::Redirect,
     inertia::{self, Page, props},
     model::create,
+    prelude::Params,
     validation::Valid,
 };
 
@@ -20,6 +22,13 @@ pub struct StoreApplication {
 
     #[validate(max_length(500))]
     pub job_url: Option<String>,
+}
+
+#[laravel::input]
+#[validate(anyone)]
+pub struct UpdateApplicationStatus {
+    #[validate(required, one_of("applied", "interview", "offer", "rejected"))]
+    pub status: String,
 }
 
 pub async fn dashboard() -> laravel::Result<Page> {
@@ -47,6 +56,30 @@ pub async fn store(Valid(input): Valid<StoreApplication>) -> laravel::Result<Red
         job_url: input.job_url,
     })
     .await?;
+
+    Ok(Redirect::to("/"))
+}
+
+pub async fn update(
+    Params(id): Params<i64>,
+    Valid(input): Valid<UpdateApplicationStatus>,
+) -> laravel::Result<Redirect> {
+    let _ = JobApplication::find_or_fail(id).await?;
+    let status = input.status;
+
+    db::query!("UPDATE job_applications SET status = {status}, updated_at = CURRENT_TIMESTAMP WHERE id = {id}")
+        .update()
+        .await?;
+
+    Ok(Redirect::to("/"))
+}
+
+pub async fn destroy(Params(id): Params<i64>) -> laravel::Result<Redirect> {
+    let _ = JobApplication::find_or_fail(id).await?;
+
+    db::query!("DELETE FROM job_applications WHERE id = {id}")
+        .delete()
+        .await?;
 
     Ok(Redirect::to("/"))
 }
