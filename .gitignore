@@ -1,0 +1,23 @@
+# Rust build artifacts & bacon cache
+/target/
+.bacon-locations
+
+# Node / Vite build outputs
+/node_modules/
+/public/build/
+/public/hot
+.vite/
+
+# Environment secrets & local SQLite database
+.env
+.env.*
+!.env.example
+/database/*.sqlite
+/database/*.sqlite-journal
+/database/*.sqlite-wal
+/database/*.sqlite-shm
+
+# Editor & OS files
+.DS_Store
+*.swp
+*~

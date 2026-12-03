@@ -1,0 +1,19 @@
+[package]
+name = "pulseboard"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+laravel-rust = { version = "0.1.5", features = [
+    "database-sqlite",
+    "inertia",
+    "reverb",
+] }
+serde = { version = "1", features = ["derive"] }
+
+[profile.dev]
+opt-level = 0
+debug = 1
+
+[profile.dev.package."*"]
+opt-level = 2
