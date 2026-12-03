@@ -5,9 +5,7 @@
 ---
 
 ## Demo
-
-<!-- Record with SimpleScreenRecorder + ffmpeg and drag-and-drop the MP4 directly into your GitHub README editor (or replace with a hosted video/GIF link) -->
-> 🎥 **Walkthrough Video:** *[Upload your `SimpleScreenRecorder` + `ffmpeg` demo MP4 here to showcase live CRUD, stage filtering, SQLite background queue execution, and single-binary serving]*
+https://github.com/user-attachments/assets/0a54f321-6733-4bcb-b1b4-6ffb8fed5032
 
 ---
 
