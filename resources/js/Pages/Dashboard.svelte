@@ -10,6 +10,7 @@
     stack: string;
     status: Status;
     job_url: string | null;
+    follow_up_due: boolean;
   }
 
   interface Props {
@@ -20,7 +21,7 @@
 
   let { appName, activeApplications, applications }: Props = $props();
 
-  let filter = $state<"all" | Status>("all");
+  let filter = $state<"all" | "follow_up" | Status>("all");
 
   const stages: Status[] = ["applied", "interview", "offer", "rejected"];
 
@@ -31,10 +32,16 @@
     rejected: "bg-rose-500/10 text-rose-400 border-rose-500/20",
   };
 
+  let followUpCount = $derived(
+    applications.filter((app) => app.follow_up_due).length,
+  );
+
   let filteredApplications = $derived(
     filter === "all"
       ? applications
-      : applications.filter((app) => app.status === filter),
+      : filter === "follow_up"
+        ? applications.filter((app) => app.follow_up_due)
+        : applications.filter((app) => app.status === filter),
   );
 
   const form = useForm({
@@ -70,11 +77,20 @@
         Remote Engineering Application Radar
       </p>
     </div>
-    <p class="text-sm text-slate-400">
-      Total tracked: <span class="font-semibold text-emerald-400">
-        {activeApplications}
+    <div class="flex items-center gap-4 text-sm text-slate-400">
+      {#if followUpCount > 0}
+        <span>
+          Follow-ups due: <span class="font-semibold text-amber-400">
+            {followUpCount}
+          </span>
+        </span>
+      {/if}
+      <span>
+        Total tracked: <span class="font-semibold text-emerald-400">
+          {activeApplications}
+        </span>
       </span>
-    </p>
+    </div>
   </header>
 
   <form
@@ -162,16 +178,16 @@
 
   <section class="space-y-4">
     <div class="flex flex-wrap gap-2">
-      {#each ["all", ...stages] as tab}
+      {#each ["all", "follow_up", ...stages] as tab}
         <button
           type="button"
-          onclick={() => (filter = tab as "all" | Status)}
+          onclick={() => (filter = tab as "all" | "follow_up" | Status)}
           class="rounded-lg px-3 py-1.5 text-xs font-medium capitalize transition {filter ===
           tab
             ? 'border border-slate-700 bg-slate-800 text-emerald-400'
             : 'text-slate-400 hover:text-slate-200'}"
         >
-          {tab}
+          {tab === "follow_up" ? `Follow-up Due (${followUpCount})` : tab}
         </button>
       {/each}
     </div>
@@ -182,7 +198,7 @@
           class="flex flex-col gap-3 rounded-lg border border-slate-800 bg-slate-900/40 px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
         >
           <div>
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
               <p class="font-semibold text-slate-100">
                 {app.role} <span class="text-slate-400">@ {app.company}</span>
               </p>
@@ -195,6 +211,13 @@
                 >
                   ↗ Link
                 </a>
+              {/if}
+              {#if app.follow_up_due}
+                <span
+                  class="rounded-full border border-amber-500/30 bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-medium text-amber-300"
+                >
+                  Follow-up Due
+                </span>
               {/if}
             </div>
             <p class="mt-0.5 text-xs text-slate-400">{app.stack}</p>
@@ -230,7 +253,9 @@
         <p class="py-6 text-center text-sm text-slate-500">
           {filter === "all"
             ? "No applications logged yet. Add your first target above."
-            : `No applications in "${filter}" stage.`}
+            : filter === "follow_up"
+              ? "No follow-ups due right now."
+              : `No applications in "${filter}" stage.`}
         </p>
       {/each}
     </div>

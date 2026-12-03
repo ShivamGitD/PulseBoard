@@ -1,10 +1,10 @@
-use crate::models::JobApplication;
+use crate::{jobs::ScheduleFollowUp, models::JobApplication};
 use laravel::{
     db,
     http::Redirect,
     inertia::{self, Page, props},
     model::create,
-    prelude::Params,
+    prelude::*,
     validation::Valid,
 };
 
@@ -48,13 +48,21 @@ pub async fn dashboard() -> laravel::Result<Page> {
 }
 
 pub async fn store(Valid(input): Valid<StoreApplication>) -> laravel::Result<Redirect> {
-    create!(JobApplication {
+    let created = create!(JobApplication {
         company: input.company,
         role: input.role,
         stack: input.stack.as_deref().unwrap_or("Rust / Full-Stack"),
         status: "applied",
         job_url: input.job_url,
     })
+    .await?;
+
+    // Dispatches to SQLite queue; change 10.seconds() to 7.days() for production use
+    ScheduleFollowUp {
+        application_id: created.id,
+    }
+    .dispatch()
+    .delay(7.days())
     .await?;
 
     Ok(Redirect::to("/"))
@@ -67,9 +75,11 @@ pub async fn update(
     let _ = JobApplication::find_or_fail(id).await?;
     let status = input.status;
 
-    db::query!("UPDATE job_applications SET status = {status}, updated_at = CURRENT_TIMESTAMP WHERE id = {id}")
-        .update()
-        .await?;
+    db::query!(
+        "UPDATE job_applications SET status = {status}, follow_up_due = 0, updated_at = CURRENT_TIMESTAMP WHERE id = {id}"
+    )
+    .update()
+    .await?;
 
     Ok(Redirect::to("/"))
 }

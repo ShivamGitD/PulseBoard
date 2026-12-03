@@ -1,4 +1,3 @@
-// src/models/job_application.rs
 use laravel::{model::model, time::Timestamp};
 
 #[model]
@@ -11,6 +10,8 @@ pub struct JobApplication {
     #[default]
     pub status: String,
     pub job_url: Option<String>,
+    #[default]
+    pub follow_up_due: bool,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
 }
